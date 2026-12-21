@@ -125,6 +125,12 @@ $("startCamera").addEventListener("click", () => startCamera(cameraFacing));
 $("selfieCamera").addEventListener("click", () => startCamera("user"));
 $("rearCamera").addEventListener("click", () => startCamera("environment"));
 
+$("cameraStage").addEventListener("click", () => {
+  if (stream && video.style.display === "block" && !$("capturePhoto").disabled) {
+    $("capturePhoto").click();
+  }
+});
+
 function showSelectedPhoto(file) {
   selectedFile = file;
   stopCamera();
