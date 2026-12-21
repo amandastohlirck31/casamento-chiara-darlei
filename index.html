@@ -29,19 +29,12 @@
         <video id="camera" autoplay playsinline muted></video>
         <img id="photoPreview" alt="Prévia da fotografia">
         <div class="filter-overlay" id="filterOverlay" aria-hidden="true">
-          <svg viewBox="0 0 600 900" preserveAspectRatio="none">
-            <path d="M48 170V70H150 M450 70H552V170 M48 730V830H150 M450 830H552V730" class="frame-line"/>
-            <path d="M72 188 C90 150 108 145 125 110 C122 145 105 174 72 188 M528 188 C510 150 492 145 475 110 C478 145 495 174 528 188" class="leaf-line"/>
-            <path d="M72 712 C90 750 108 755 125 790 C122 755 105 726 72 712 M528 712 C510 750 492 755 475 790 C478 755 495 726 528 712" class="leaf-line"/>
-            <text x="300" y="105" text-anchor="middle" class="overlay-date">09/01/2027</text>
-            <text x="300" y="795" text-anchor="middle" class="overlay-names">Chiara &amp; Darlei</text>
-          </svg>
+          <img id="filterArtwork" src="assets/filtro-1.png" alt="" draggable="false">
         </div>
         <div class="camera-placeholder" id="cameraPlaceholder">
           <span class="camera-symbol">✧</span>
           <span>Sua foto aparecerá aqui</span>
         </div>
-        <div class="live-tag" id="liveTag">FILTRO DO CASAMENTO</div>
       </div>
 
       <div class="filter-heading"><span>Como você quer sua foto?</span><small>ESCOLHA UMA OPÇÃO</small></div>
@@ -51,10 +44,13 @@
           <strong>Foto original</strong>
           <small>Sem arte por cima</small>
         </button>
-        <button class="mode-choice active" type="button" data-mode="wedding">
-          <span class="mode-icon wedding-icon">K&amp;D</span>
-          <strong>Filtro do casamento</strong>
-          <small>Arte elegante em dourado</small>
+        <button class="mode-choice active" type="button" data-mode="wedding1">
+          <span class="mode-icon wedding-icon">✿</span>
+          <strong>Filtro 1</strong>
+        </button>
+        <button class="mode-choice" type="button" data-mode="wedding2">
+          <span class="mode-icon wedding-icon">♡</span>
+          <strong>Filtro 2</strong>
         </button>
       </div>
 
@@ -62,6 +58,10 @@
         <button class="primary-btn" id="startCamera" type="button">◉ Abrir câmera</button>
         <label class="secondary-btn" for="galleryInput">＋ Escolher da galeria</label>
         <input id="galleryInput" type="file" accept="image/*" hidden>
+      </div>
+      <div class="camera-options" id="cameraOptions" hidden aria-label="Escolha a câmera">
+        <button class="camera-choice active" id="selfieCamera" type="button" aria-pressed="true">🤳 Selfie</button>
+        <button class="camera-choice" id="rearCamera" type="button" aria-pressed="false">📷 Câmera traseira</button>
       </div>
       <button class="capture-btn" id="capturePhoto" type="button" disabled><span></span> Tirar foto</button>
 
@@ -78,7 +78,6 @@
     </section>
 
     <section class="gallery-section">
-      <div class="section-kicker"></div>
       <h2>Álbum de fotos</h2>
       <p class="muted">Um pedacinho do nosso dia, registrado por quem esteve com a gente.</p>
       <div id="gallery" class="gallery-grid">

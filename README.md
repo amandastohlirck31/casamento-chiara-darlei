@@ -67,3 +67,8 @@ O GitHub Pages hospeda os arquivos; as fotos ficam no Supabase.
 - `style.css` — visual responsivo
 - `app.js` — câmera, filtros, exportação e Supabase
 - `supabase-schema.sql` — bucket, tabela e políticas de acesso
+
+## Ajustes visuais (dezembro de 2026)
+- A prévia e a exportação das fotos usam formato vertical 9:16, adequado para Stories/Reels.
+- O selo “FILTRO DO CASAMENTO” foi removido; a arte mantém data, nomes e ornamentos dourados.
+- O álbum compartilhado ainda exige configurar a URL e a chave anon/public do Supabase e executar `supabase-schema.sql` no SQL Editor do projeto.

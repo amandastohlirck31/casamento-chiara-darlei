@@ -2,8 +2,8 @@
   SUPABASE: cole a URL do projeto e a chave anon/public aqui.
   Nunca use a chave service_role no navegador.
 */
-const SUPABASE_URL = "COLE_AQUI_A_URL_DO_SEU_PROJETO";
-const SUPABASE_ANON_KEY = "COLE_AQUI_SUA_CHAVE_ANON_PUBLICA";
+const SUPABASE_URL = "https://gvawevxemwuwqlzlluum.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_tYgMGjabFYbuApfFIeoNTA_2cMU6Jkv";
 const BUCKET = "wedding-photos";
 
 const $ = id => document.getElementById(id);
@@ -11,13 +11,13 @@ const video = $("camera");
 const preview = $("photoPreview");
 const overlay = $("filterOverlay");
 const placeholder = $("cameraPlaceholder");
-const liveTag = $("liveTag");
 const canvas = $("exportCanvas");
 const ctx = canvas.getContext("2d");
 
 let stream = null;
 let selectedFile = null;
-let photoMode = "original";
+let photoMode = "wedding1";
+let cameraFacing = "user";
 let supabaseClient = null;
 
 function setStatus(message, error = false) {
@@ -37,9 +37,10 @@ if (window.supabase && isSupabaseConfigured()) {
 }
 
 function syncOverlay() {
-  const visible = photoMode === "wedding";
+  const visible = photoMode !== "original";
   overlay.style.display = visible ? "block" : "none";
-  liveTag.style.display = visible ? "block" : "none";
+  const artwork = $("filterArtwork");
+  if (visible) artwork.src = photoMode === "wedding2" ? "assets/filtro-2.png" : "assets/filtro-1.png";
 }
 
 function choosePhotoMode(mode) {
@@ -48,9 +49,12 @@ function choosePhotoMode(mode) {
     button.classList.toggle("active", button.dataset.mode === mode);
   });
   syncOverlay();
-  setStatus(mode === "wedding"
-    ? "Filtro do casamento ativado. A arte aparece na prévia da câmera."
-    : "Modo foto original ativado. Nenhuma arte será adicionada.");
+  const messages = {
+    wedding1: "Arte floral clássica selecionada.",
+    wedding2: "Arte floral romântica selecionada.",
+    original: "Foto original selecionada. Nenhuma arte será adicionada."
+  };
+  setStatus(messages[mode] || "Opção selecionada.");
 }
 
 document.querySelectorAll(".mode-choice").forEach(button => {
@@ -63,41 +67,68 @@ function stopCamera() {
   video.srcObject = null;
 }
 
-async function startCamera() {
+async function startCamera(facing = cameraFacing) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Este navegador não liberou a câmera. Abra pelo Live Server em localhost ou por HTTPS.");
+      throw new Error("Este navegador não liberou a câmera. Abra o site por HTTPS e permita o acesso à câmera.");
     }
     stopCamera();
+    cameraFacing = facing;
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1600 } }
+      video: {
+        facingMode: { ideal: facing },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
     });
+    const track = stream.getVideoTracks()[0];
+    // Quando o aparelho oferece controle de zoom, solicita o nível neutro (1x).
+    try {
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.zoom && caps.zoom.min <= 1 && caps.zoom.max >= 1) {
+        await track.applyConstraints({ advanced: [{ zoom: 1 }] });
+      }
+    } catch (_) { /* Alguns navegadores não expõem controle de zoom. */ }
+
     video.srcObject = stream;
-    video.classList.add("mirror");
+    video.classList.toggle("mirror", facing === "user");
     await video.play();
 
     selectedFile = null;
     placeholder.style.display = "none";
     preview.style.display = "none";
     video.style.display = "block";
+    $("cameraOptions").hidden = false;
+    updateCameraChoice();
     $("capturePhoto").disabled = false;
     $("downloadPhoto").disabled = true;
     $("sharePhoto").disabled = true;
     $("savePhoto").disabled = true;
     syncOverlay();
-    setStatus("Câmera aberta! Escolha o estilo e toque em Tirar foto.");
+    setStatus(facing === "user" ? "Câmera frontal ativada para selfie. Toque em Tirar foto." : "Câmera traseira ativada. Toque em Tirar foto.");
   } catch (error) {
     console.error("Erro ao abrir câmera:", error);
-    setStatus(error.message || "Não foi possível abrir a câmera. Confira a permissão do Safari para a câmera.", true);
+    setStatus(error.message || "Não foi possível abrir a câmera. Confira a permissão do Safari.", true);
   }
 }
 
-$("startCamera").addEventListener("click", startCamera);
+function updateCameraChoice() {
+  const selfie = cameraFacing === "user";
+  $("selfieCamera").classList.toggle("active", selfie);
+  $("rearCamera").classList.toggle("active", !selfie);
+  $("selfieCamera").setAttribute("aria-pressed", String(selfie));
+  $("rearCamera").setAttribute("aria-pressed", String(!selfie));
+}
+
+$("startCamera").addEventListener("click", () => startCamera(cameraFacing));
+$("selfieCamera").addEventListener("click", () => startCamera("user"));
+$("rearCamera").addEventListener("click", () => startCamera("environment"));
 
 function showSelectedPhoto(file) {
   selectedFile = file;
   stopCamera();
+  $("cameraOptions").hidden = true;
   preview.src = URL.createObjectURL(file);
   preview.onload = () => {
     placeholder.style.display = "none";
@@ -127,71 +158,69 @@ $("galleryInput").addEventListener("change", event => {
   event.target.value = "";
 });
 
-function drawWeddingOverlay(target, width, height) {
-  target.save();
-  target.scale(width / 600, height / 900);
-  target.strokeStyle = "#d7b65e";
-  target.lineWidth = 1.7;
-  target.globalAlpha = .98;
-  const paths = [
-    "M48 170V70H150 M450 70H552V170 M48 730V830H150 M450 830H552V730",
-    "M72 188 C90 150 108 145 125 110 C122 145 105 174 72 188 M528 188 C510 150 492 145 475 110 C478 145 495 174 528 188",
-    "M72 712 C90 750 108 755 125 790 C122 755 105 726 72 712 M528 712 C510 750 492 755 475 790 C478 755 495 726 528 712"
-  ];
-  paths.forEach(path => target.stroke(new Path2D(path)));
-  target.fillStyle = "#d7a500";
-  target.textAlign = "center";
-  target.font = "22px Arial";
-  target.fillText("09/01/2027", 300, 105);
-  target.font = "italic 25px Georgia";
-  target.fillText("Chiara & Darlei", 300, 795);
-  target.fillStyle = "rgba(91, 97, 76, 0.58)";
-  target.beginPath();
-  target.roundRect(190, 808, 220, 30, 15);
-  target.fill();
-  target.fillStyle = "#ffffff";
-  target.font = "bold 10px Arial";
-  target.letterSpacing = "2px";
-  target.fillText("FILTRO DO CASAMENTO", 300, 827);
-  target.letterSpacing = "0px";
-  target.restore();
+const weddingArtworks = {
+  wedding1: new Image(),
+  wedding2: new Image()
+};
+weddingArtworks.wedding1.src = "assets/filtro-1.png";
+weddingArtworks.wedding2.src = "assets/filtro-2.png";
+
+async function drawWeddingOverlay(target, width, height) {
+  if (photoMode === "original") return;
+  const artwork = weddingArtworks[photoMode];
+  if (!artwork.complete) {
+    await new Promise((resolve, reject) => {
+      artwork.onload = resolve;
+      artwork.onerror = () => reject(new Error("Não foi possível carregar a arte escolhida."));
+    });
+  }
+  target.drawImage(artwork, 0, 0, width, height);
 }
 
 async function makeFinalBlob() {
   let source;
-  let width;
-  let height;
+  let sourceWidth;
+  let sourceHeight;
 
   if (selectedFile) {
     source = preview;
     await source.decode();
-    width = source.naturalWidth;
-    height = source.naturalHeight;
+    sourceWidth = source.naturalWidth;
+    sourceHeight = source.naturalHeight;
   } else if (stream && video.videoWidth) {
     source = video;
-    width = video.videoWidth;
-    height = video.videoHeight;
+    sourceWidth = video.videoWidth;
+    sourceHeight = video.videoHeight;
   } else {
     throw new Error("Primeiro tire uma foto ou escolha uma imagem da galeria.");
   }
 
-  canvas.width = width;
-  canvas.height = height;
-  ctx.clearRect(0, 0, width, height);
+  // Mantém o arquivo vertical 9:16 sem ampliar nem cortar a imagem.
+  // Se a câmera produzir outro formato, completa as laterais com fundo neutro.
+  const outputWidth = 1080;
+  const outputHeight = 1920;
+  const scale = Math.min(outputWidth / sourceWidth, outputHeight / sourceHeight);
+  const drawWidth = sourceWidth * scale;
+  const drawHeight = sourceHeight * scale;
+  const offsetX = (outputWidth - drawWidth) / 2;
+  const offsetY = (outputHeight - drawHeight) / 2;
 
+  canvas.width = outputWidth;
+  canvas.height = outputHeight;
+  ctx.fillStyle = "#25251f";
+  ctx.fillRect(0, 0, outputWidth, outputHeight);
+  ctx.save();
   if (!selectedFile && video.classList.contains("mirror")) {
-    ctx.save();
-    ctx.translate(width, 0);
+    ctx.translate(outputWidth, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(source, 0, 0, width, height);
-    ctx.restore();
+    ctx.drawImage(source, offsetX, offsetY, drawWidth, drawHeight);
   } else {
-    ctx.drawImage(source, 0, 0, width, height);
+    ctx.drawImage(source, offsetX, offsetY, drawWidth, drawHeight);
   }
+  ctx.restore();
 
-  if (photoMode === "wedding") drawWeddingOverlay(ctx, width, height);
-
-  return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .92));
+  await drawWeddingOverlay(ctx, outputWidth, outputHeight);
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Não foi possível preparar a foto.")), "image/jpeg", .92));
 }
 
 $("capturePhoto").addEventListener("click", async () => {
@@ -220,6 +249,7 @@ $("capturePhoto").addEventListener("click", async () => {
     preview.style.display = "block";
     video.style.display = "none";
     placeholder.style.display = "none";
+    $("cameraOptions").hidden = true;
     $("capturePhoto").disabled = true;
     $("downloadPhoto").disabled = false;
     $("sharePhoto").disabled = false;
@@ -342,6 +372,6 @@ async function loadGallery() {
 }
 
 $("refreshGallery").addEventListener("click", loadGallery);
-choosePhotoMode("wedding");
+choosePhotoMode("wedding1");
 loadGallery();
 window.addEventListener("beforeunload", stopCamera);
