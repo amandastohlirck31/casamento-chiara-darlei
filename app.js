@@ -125,6 +125,7 @@ $("startCamera").addEventListener("click", () => startCamera(cameraFacing));
 $("selfieCamera").addEventListener("click", () => startCamera("user"));
 $("rearCamera").addEventListener("click", () => startCamera("environment"));
 
+// Permite fotografar tocando diretamente na prévia da câmera.
 $("cameraStage").addEventListener("click", () => {
   if (stream && video.style.display === "block" && !$("capturePhoto").disabled) {
     $("capturePhoto").click();

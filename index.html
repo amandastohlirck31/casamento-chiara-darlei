@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#596344">
-  <title>09/01/2027 | Chiara & Darlei</title>
+  <title>Memórias para sempre | Chiara & Darlei</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -36,6 +36,11 @@
           <span>Sua foto aparecerá aqui</span>
         </div>
       </div>
+      <div class="camera-options" id="cameraOptions" hidden aria-label="Escolha a câmera">
+        <button class="camera-choice active" id="selfieCamera" type="button" aria-pressed="true">🤳 Selfie</button>
+        <button class="camera-choice" id="rearCamera" type="button" aria-pressed="false">📷 Câmera traseira</button>
+      </div>
+      <button class="capture-btn" id="capturePhoto" type="button" disabled><span></span> Toque na foto ou aqui para tirar</button>
 
       <div class="filter-heading"><span>Como você quer sua foto?</span><small>ESCOLHA UMA OPÇÃO</small></div>
       <div class="photo-modes" id="photoModes">
@@ -46,11 +51,13 @@
         </button>
         <button class="mode-choice active" type="button" data-mode="wedding1">
           <span class="mode-icon wedding-icon">✿</span>
-          <strong>Filtro 1</strong>
+          <strong>Arte floral clássica</strong>
+          <small>Flores e moldura dourada</small>
         </button>
         <button class="mode-choice" type="button" data-mode="wedding2">
           <span class="mode-icon wedding-icon">♡</span>
-          <strong>Filtro 2</strong>
+          <strong>Arte floral romântica</strong>
+          <small>Flores e detalhes delicados</small>
         </button>
       </div>
 
@@ -59,12 +66,6 @@
         <label class="secondary-btn" for="galleryInput">＋ Escolher da galeria</label>
         <input id="galleryInput" type="file" accept="image/*" hidden>
       </div>
-      <div class="camera-options" id="cameraOptions" hidden aria-label="Escolha a câmera">
-        <button class="camera-choice active" id="selfieCamera" type="button" aria-pressed="true">🤳 Selfie</button>
-        <button class="camera-choice" id="rearCamera" type="button" aria-pressed="false">📷 Câmera traseira</button>
-      </div>
-      <button class="capture-btn" id="capturePhoto" type="button" disabled><span></span> Tirar foto</button>
-
       <label class="caption-label" for="caption">Deixe uma legenda (opcional)</label>
       <textarea id="caption" maxlength="240" placeholder="Uma lembrança especial desse dia..."></textarea>
 
