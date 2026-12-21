@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#596344">
+  <title>09/01/2027 | Chiara & Darlei</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="hero">
+    <h1>Chiara <span>&</span> Darlei</h1>
+    <p class="script">09/01/2027</p>
+    <div class="gold-line"></div>
+    <p class="intro">Que alegria ter você fazendo parte da nossa história.<br>Compartilhe um pedacinho desse dia com a gente!</p>
+  </header>
+
+  <main>
+    <section class="share-card">
+      <div class="section-kicker">NOSSO ÁLBUM COMPARTILHADO</div>
+      <h2>Registre esse momento</h2>
+      <p class="muted">Tire uma foto agora ou escolha uma da sua galeria.</p>
+
+      <div class="camera-stage" id="cameraStage">
+        <video id="camera" autoplay playsinline muted></video>
+        <img id="photoPreview" alt="Prévia da fotografia">
+        <div class="filter-overlay" id="filterOverlay" aria-hidden="true">
+          <svg viewBox="0 0 600 900" preserveAspectRatio="none">
+            <path d="M48 170V70H150 M450 70H552V170 M48 730V830H150 M450 830H552V730" class="frame-line"/>
+            <path d="M72 188 C90 150 108 145 125 110 C122 145 105 174 72 188 M528 188 C510 150 492 145 475 110 C478 145 495 174 528 188" class="leaf-line"/>
+            <path d="M72 712 C90 750 108 755 125 790 C122 755 105 726 72 712 M528 712 C510 750 492 755 475 790 C478 755 495 726 528 712" class="leaf-line"/>
+            <text x="300" y="105" text-anchor="middle" class="overlay-date">09/01/2027</text>
+            <text x="300" y="795" text-anchor="middle" class="overlay-names">Chiara &amp; Darlei</text>
+          </svg>
+        </div>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <span class="camera-symbol">✧</span>
+          <span>Sua foto aparecerá aqui</span>
+        </div>
+        <div class="live-tag" id="liveTag">FILTRO DO CASAMENTO</div>
+      </div>
+
+      <div class="filter-heading"><span>Como você quer sua foto?</span><small>ESCOLHA UMA OPÇÃO</small></div>
+      <div class="photo-modes" id="photoModes">
+        <button class="mode-choice" type="button" data-mode="original">
+          <span class="mode-icon">◎</span>
+          <strong>Foto original</strong>
+          <small>Sem arte por cima</small>
+        </button>
+        <button class="mode-choice active" type="button" data-mode="wedding">
+          <span class="mode-icon wedding-icon">K&amp;D</span>
+          <strong>Filtro do casamento</strong>
+          <small>Arte elegante em dourado</small>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button class="primary-btn" id="startCamera" type="button">◉ Abrir câmera</button>
+        <label class="secondary-btn" for="galleryInput">＋ Escolher da galeria</label>
+        <input id="galleryInput" type="file" accept="image/*" hidden>
+      </div>
+      <button class="capture-btn" id="capturePhoto" type="button" disabled><span></span> Tirar foto</button>
+
+      <label class="caption-label" for="caption">Deixe uma legenda (opcional)</label>
+      <textarea id="caption" maxlength="240" placeholder="Uma lembrança especial desse dia..."></textarea>
+
+      <div class="final-actions">
+        <button class="primary-btn" id="savePhoto" type="button" disabled>Enviar para o álbum ♥</button>
+        <button class="text-btn" id="downloadPhoto" disabled>Salvar no celular</button>
+        <button class="text-btn" id="sharePhoto" disabled>Compartilhar</button>
+      </div>
+      <p class="status" id="status" role="status">Escolha uma foto ou abra a câmera para começar.</p>
+      <p class="privacy-note">Ao enviar, sua foto poderá ser vista por quem acessar este álbum.</p>
+    </section>
+
+    <section class="gallery-section">
+      <div class="section-kicker"></div>
+      <h2>Álbum de fotos</h2>
+      <p class="muted">Um pedacinho do nosso dia, registrado por quem esteve com a gente.</p>
+      <div id="gallery" class="gallery-grid">
+        <div class="empty-gallery">As primeiras lembranças aparecerão aqui. ✨</div>
+      </div>
+      <button class="outline-btn" id="refreshGallery">Atualizar galeria</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-mark">C <span>&</span> D</div>
+    <p>Com amor, Chiara &amp; Darlei</p>
+    <small>09/01/2027</small>
+  </footer>
+  <canvas id="exportCanvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
