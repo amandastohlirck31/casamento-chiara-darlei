@@ -2,98 +2,69 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#596344">
-  <title>Memórias para sempre | Chiara & Darlei</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <title>Chiara & Darlei | Nosso casamento</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header class="hero">
-    <h1>Chiara <span>&</span> Darlei</h1>
-    <p class="script">09/01/2027</p>
-    <div class="gold-line"></div>
-    <p class="intro">Que alegria ter você fazendo parte da nossa história.<br>Compartilhe um pedacinho desse dia com a gente!</p>
-  </header>
+  <main class="page">
+    <header class="intro">
+      <div class="eyebrow">09 · 01 · 2027</div>
+      <h1>Chiara <span>&</span> Darlei</h1>
+      <p>Registre esse momento com a gente!</p>
+      <div class="ornament">✦</div>
+      <h2>Escolha seu filtro</h2>
+      <p class="sub">Selecione uma das molduras para começar.</p>
+    </header>
 
-  <main>
-    <section class="share-card">
-      <div class="section-kicker">NOSSO ÁLBUM COMPARTILHADO</div>
-      <h2>Registre esse momento</h2>
-      <p class="muted">Tire uma foto agora ou escolha uma da sua galeria.</p>
-
-      <div class="camera-stage" id="cameraStage">
-        <video id="camera" autoplay playsinline muted></video>
-        <img id="photoPreview" alt="Prévia da fotografia">
-        <div class="filter-overlay" id="filterOverlay" aria-hidden="true">
-          <img id="filterArtwork" src="assets/filtro-1.png" alt="" draggable="false">
-        </div>
-        <div class="camera-placeholder" id="cameraPlaceholder">
-          <span class="camera-symbol">✧</span>
-          <span>Sua foto aparecerá aqui</span>
-        </div>
-      </div>
-      <div class="camera-options" id="cameraOptions" hidden aria-label="Escolha a câmera">
-        <button class="camera-choice active" id="selfieCamera" type="button" aria-pressed="true">🤳 Selfie</button>
-        <button class="camera-choice" id="rearCamera" type="button" aria-pressed="false">📷 Câmera traseira</button>
-      </div>
-      <button class="capture-btn" id="capturePhoto" type="button" disabled><span></span> Toque na foto ou aqui para tirar</button>
-
-      <div class="filter-heading"><span>Como você quer sua foto?</span><small>ESCOLHA UMA OPÇÃO</small></div>
-      <div class="photo-modes" id="photoModes">
-        <button class="mode-choice" type="button" data-mode="original">
-          <span class="mode-icon">◎</span>
-          <strong>Foto original</strong>
-          <small>Sem arte por cima</small>
-        </button>
-        <button class="mode-choice active" type="button" data-mode="wedding1">
-          <span class="mode-icon wedding-icon">✿</span>
-          <strong>Arte floral clássica</strong>
-          <small>Flores e moldura dourada</small>
-        </button>
-        <button class="mode-choice" type="button" data-mode="wedding2">
-          <span class="mode-icon wedding-icon">♡</span>
-          <strong>Arte floral romântica</strong>
-          <small>Flores e detalhes delicados</small>
-        </button>
-      </div>
-
-      <div class="actions">
-        <button class="primary-btn" id="startCamera" type="button">◉ Abrir câmera</button>
-        <label class="secondary-btn" for="galleryInput">＋ Escolher da galeria</label>
-        <input id="galleryInput" type="file" accept="image/*" hidden>
-      </div>
-      <label class="caption-label" for="caption">Deixe uma legenda (opcional)</label>
-      <textarea id="caption" maxlength="240" placeholder="Uma lembrança especial desse dia..."></textarea>
-
-      <div class="final-actions">
-        <button class="primary-btn" id="savePhoto" type="button" disabled>Enviar para o álbum ♥</button>
-        <button class="text-btn" id="downloadPhoto" disabled>Salvar no celular</button>
-        <button class="text-btn" id="sharePhoto" disabled>Compartilhar</button>
-      </div>
-      <p class="status" id="status" role="status">Escolha uma foto ou abra a câmera para começar.</p>
-      <p class="privacy-note">Ao enviar, sua foto poderá ser vista por quem acessar este álbum.</p>
+    <section class="filters" aria-label="Escolha de filtro">
+      <button class="filter-card selected" data-filter="1" type="button" aria-pressed="true">
+        <img src="assets/filtro-1.png" alt="Prévia do filtro floral com flores nos cantos">
+        <span>Filtro 1</span>
+      </button>
+      <button class="filter-card" data-filter="2" type="button" aria-pressed="false">
+        <img src="assets/filtro-2.png" alt="Prévia do filtro floral com moldura dourada">
+        <span>Filtro 2</span>
+      </button>
     </section>
 
-    <section class="gallery-section">
-      <h2>Álbum de fotos</h2>
-      <p class="muted">Um pedacinho do nosso dia, registrado por quem esteve com a gente.</p>
-      <div id="gallery" class="gallery-grid">
-        <div class="empty-gallery">As primeiras lembranças aparecerão aqui. ✨</div>
+    <section class="studio" id="studio" hidden>
+      <div class="studio-heading">
+        <h2 id="studioTitle">Seu momento, com o Filtro 1</h2>
+        <p>Enquadre sua foto e toque no botão para registrar.</p>
       </div>
-      <button class="outline-btn" id="refreshGallery">Atualizar galeria</button>
+      <div class="camera-frame" id="cameraFrame">
+        <video id="video" autoplay playsinline muted></video>
+        <img id="liveOverlay" src="assets/filtro-1.png" alt="">
+        <canvas id="photoCanvas" hidden></canvas>
+        <div class="camera-placeholder" id="placeholder">
+          <div class="camera-icon">♡</div>
+          <strong>Sua foto vai aparecer aqui</strong>
+          <span>Permita o acesso à câmera para começar.</span>
+        </div>
+      </div>
+      <div class="camera-actions" id="cameraActions">
+        <button class="primary" id="startCamera" type="button">Abrir câmera</button>
+        <button class="secondary" id="switchCamera" type="button" disabled>Trocar câmera</button>
+      </div>
+      <p class="hint" id="cameraHint">A câmera será usada somente para criar sua foto. Nada será enviado ou guardado no site.</p>
+
+      <div class="result" id="result" hidden>
+        <h3>Sua foto ficou pronta! ♡</h3>
+        <img id="resultImage" alt="Sua foto com a moldura escolhida">
+        <div class="result-actions">
+          <button class="primary" id="sharePhoto" type="button">Compartilhar</button>
+          <button class="secondary" id="savePhoto" type="button">Salvar no celular</button>
+          <button class="text-button" id="retakePhoto" type="button">Tirar outra foto</button>
+          <button class="text-button" id="changeFilter" type="button">Escolher outro filtro</button>
+        </div>
+        <p class="hint" id="shareHint">Você também pode salvar a foto e publicá-la no Instagram.</p>
+      </div>
     </section>
+
+    <footer>Com carinho, Chiara & Darlei</footer>
   </main>
-
-  <footer>
-    <div class="footer-mark">C <span>&</span> D</div>
-    <p>Com amor, Chiara &amp; Darlei</p>
-    <small>09/01/2027</small>
-  </footer>
-  <canvas id="exportCanvas" hidden></canvas>
   <script src="app.js"></script>
 </body>
 </html>
