@@ -45,6 +45,20 @@ document.querySelectorAll('.filter-card').forEach(button => {
   });
 });
 
+
+function isLandscapeDevice() {
+  return window.matchMedia('(orientation: landscape)').matches;
+}
+
+function updateCameraOrientation() {
+  const sourceIsLandscape = video.videoWidth > video.videoHeight;
+  const deviceIsLandscape = isLandscapeDevice();
+  const rotate = sourceIsLandscape && !deviceIsLandscape;
+  video.classList.toggle('rotate-camera', rotate);
+  video.classList.toggle('mirror-camera', facingMode === 'user');
+  video.classList.toggle('landscape-device', deviceIsLandscape);
+}
+
 async function openCamera() {
   try {
     if (stream) stream.getTracks().forEach(track => track.stop());
@@ -52,14 +66,15 @@ async function openCamera() {
       audio: false,
       video: {
         facingMode: {ideal: facingMode},
-        width: {ideal: 720},
-        height: {ideal: 1280},
-        aspectRatio: {ideal: 9 / 16}
+        width: {ideal: 1920},
+        height: {ideal: 1080},
+        aspectRatio: {ideal: 16 / 9}
       }
     });
     video.srcObject = stream;
     await video.play();
-    video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
+    updateCameraOrientation();
+    video.onloadedmetadata = updateCameraOrientation;
     placeholder.hidden = true;
     startButton.textContent = 'Tirar foto';
     switchButton.disabled = false;
@@ -73,48 +88,48 @@ async function openCamera() {
 function capturePhoto() {
   if (!stream || !video.videoWidth || !video.videoHeight) return;
 
-  // Mantém a imagem inteira da câmera, sem o corte agressivo que causava zoom.
-  const width = 1080;
-  const height = 1920;
+  const landscape = isLandscapeDevice();
+  const width = landscape ? 1920 : 1080;
+  const height = landscape ? 1080 : 1920;
+  const sourceLandscape = video.videoWidth > video.videoHeight;
+  const rotate = sourceLandscape && !landscape;
+
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#e9e5dc';
   ctx.fillRect(0, 0, width, height);
 
-  const landscapeStream = video.videoWidth > video.videoHeight;
-  if (landscapeStream) {
-    // Alguns iPhones entregam o vídeo em paisagem mesmo com o aparelho em pé.
-    // Giramos a imagem para preencher o quadro vertical sem a faixa horizontal.
-    ctx.save();
-    if (facingMode === 'user') {
-      ctx.translate(width, 0);
-      ctx.scale(-1, 1);
-    }
+  ctx.save();
+  if (facingMode === 'user') {
+    ctx.translate(width, 0);
+    ctx.scale(-1, 1);
+  }
+
+  if (rotate) {
+    // Sensor entrega paisagem; gira para acompanhar o celular em pé.
     ctx.translate(width, 0);
     ctx.rotate(Math.PI / 2);
     ctx.drawImage(video, 0, 0, height, width);
-    ctx.restore();
   } else {
     const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
     const drawWidth = video.videoWidth * scale;
     const drawHeight = video.videoHeight * scale;
-    const dx = (width - drawWidth) / 2;
-    const dy = (height - drawHeight) / 2;
-    if (facingMode === 'user') {
-      ctx.save();
-      ctx.translate(width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
-      ctx.restore();
-    } else {
-      ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
-    }
+    ctx.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
   }
+  ctx.restore();
 
   const overlay = new Image();
   overlay.onload = () => {
-    ctx.drawImage(overlay, 0, 0, width, height);
+    if (landscape) {
+      ctx.save();
+      ctx.translate(width, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(overlay, 0, 0, height, width);
+      ctx.restore();
+    } else {
+      ctx.drawImage(overlay, 0, 0, width, height);
+    }
     canvas.toBlob(blob => {
       if (!blob) return;
       photoBlob = blob;
@@ -134,6 +149,7 @@ startButton.addEventListener('click', () => {
   if (stream && video.readyState >= 2) capturePhoto();
   else openCamera();
 });
+window.addEventListener('orientationchange', () => setTimeout(updateCameraOrientation, 250));
 switchButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
