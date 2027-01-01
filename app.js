@@ -82,20 +82,34 @@ function capturePhoto() {
   ctx.fillStyle = '#e9e5dc';
   ctx.fillRect(0, 0, width, height);
 
-  const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
-  const drawWidth = video.videoWidth * scale;
-  const drawHeight = video.videoHeight * scale;
-  const dx = (width - drawWidth) / 2;
-  const dy = (height - drawHeight) / 2;
-
-  if (facingMode === 'user') {
+  const landscapeStream = video.videoWidth > video.videoHeight;
+  if (landscapeStream) {
+    // Alguns iPhones entregam o vídeo em paisagem mesmo com o aparelho em pé.
+    // Giramos a imagem para preencher o quadro vertical sem a faixa horizontal.
     ctx.save();
+    if (facingMode === 'user') {
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.translate(width, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(video, 0, 0, height, width);
     ctx.restore();
   } else {
-    ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
+    const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
+    const drawWidth = video.videoWidth * scale;
+    const drawHeight = video.videoHeight * scale;
+    const dx = (width - drawWidth) / 2;
+    const dy = (height - drawHeight) / 2;
+    if (facingMode === 'user') {
+      ctx.save();
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
+      ctx.restore();
+    } else {
+      ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
+    }
   }
 
   const overlay = new Image();
