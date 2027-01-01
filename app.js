@@ -50,7 +50,12 @@ async function openCamera() {
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: {facingMode: {ideal: facingMode}, width: {ideal: 1080}, height: {ideal: 1920}}
+      video: {
+        facingMode: {ideal: facingMode},
+        width: {ideal: 720},
+        height: {ideal: 1280},
+        aspectRatio: {ideal: 9 / 16}
+      }
     });
     video.srcObject = stream;
     await video.play();
@@ -66,28 +71,33 @@ async function openCamera() {
 }
 
 function capturePhoto() {
-  if (!stream || !video.videoWidth) return;
+  if (!stream || !video.videoWidth || !video.videoHeight) return;
+
+  // Mantém a imagem inteira da câmera, sem o corte agressivo que causava zoom.
   const width = 1080;
   const height = 1920;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  const sourceRatio = video.videoWidth / video.videoHeight;
-  const targetRatio = width / height;
-  let sx = 0, sy = 0, sw = video.videoWidth, sh = video.videoHeight;
-  if (sourceRatio > targetRatio) {
-    sw = video.videoHeight * targetRatio;
-    sx = (video.videoWidth - sw) / 2;
-  } else {
-    sh = video.videoWidth / targetRatio;
-    sy = (video.videoHeight - sh) / 2;
-  }
+  ctx.fillStyle = '#e9e5dc';
+  ctx.fillRect(0, 0, width, height);
+
+  const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
+  const drawWidth = video.videoWidth * scale;
+  const drawHeight = video.videoHeight * scale;
+  const dx = (width - drawWidth) / 2;
+  const dy = (height - drawHeight) / 2;
+
   if (facingMode === 'user') {
+    ctx.save();
     ctx.translate(width, 0);
     ctx.scale(-1, 1);
+    ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
+    ctx.restore();
+  } else {
+    ctx.drawImage(video, dx, dy, drawWidth, drawHeight);
   }
-  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, width, height);
-  if (facingMode === 'user') { ctx.setTransform(1, 0, 0, 1, 0, 0); }
+
   const overlay = new Image();
   overlay.onload = () => {
     ctx.drawImage(overlay, 0, 0, width, height);
