@@ -46,33 +46,46 @@ document.querySelectorAll('.filter-card').forEach(button => {
 });
 
 
+
 function isLandscapeDevice() {
   return window.matchMedia('(orientation: landscape)').matches;
 }
 
 function updateCameraOrientation() {
-  const sourceIsLandscape = video.videoWidth > video.videoHeight;
-  const deviceIsLandscape = isLandscapeDevice();
-  const rotate = sourceIsLandscape && !deviceIsLandscape;
+  const sourceLandscape = video.videoWidth > video.videoHeight;
+  const deviceLandscape = isLandscapeDevice();
+  const rotate = sourceLandscape !== deviceLandscape;
   video.classList.toggle('rotate-camera', rotate);
   video.classList.toggle('mirror-camera', facingMode === 'user');
-  video.classList.toggle('landscape-device', deviceIsLandscape);
 }
 
 async function openCamera() {
   try {
     if (stream) stream.getTracks().forEach(track => track.stop());
+
+    // Solicita a câmera em resolução padrão, sem impor recorte 9:16 ao sensor.
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         facingMode: {ideal: facingMode},
-        width: {ideal: 1920},
-        height: {ideal: 1080},
-        aspectRatio: {ideal: 16 / 9}
+        width: {ideal: 1280},
+        height: {ideal: 720},
+        frameRate: {ideal: 30, max: 30}
       }
     });
+
     video.srcObject = stream;
     await video.play();
+
+    // Desativa zoom digital quando o navegador/câmera oferece esse controle.
+    const track = stream.getVideoTracks()[0];
+    try {
+      const caps = track.getCapabilities?.();
+      if (caps?.zoom) {
+        await track.applyConstraints({advanced: [{zoom: caps.zoom.min ?? 1}]});
+      }
+    } catch (_) {}
+
     updateCameraOrientation();
     video.onloadedmetadata = updateCameraOrientation;
     placeholder.hidden = true;
@@ -85,6 +98,26 @@ async function openCamera() {
   }
 }
 
+function drawCameraFrame(ctx, width, height, sourceLandscape, deviceLandscape) {
+  const rotate = sourceLandscape !== deviceLandscape;
+  const sourceWidth = video.videoWidth;
+  const sourceHeight = video.videoHeight;
+
+  if (rotate) {
+    // Converte o quadro do sensor para a orientação atual do aparelho.
+    ctx.save();
+    ctx.translate(width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(video, 0, 0, height, width);
+    ctx.restore();
+  } else {
+    const scale = Math.min(width / sourceWidth, height / sourceHeight);
+    const dw = sourceWidth * scale;
+    const dh = sourceHeight * scale;
+    ctx.drawImage(video, (width - dw) / 2, (height - dh) / 2, dw, dh);
+  }
+}
+
 function capturePhoto() {
   if (!stream || !video.videoWidth || !video.videoHeight) return;
 
@@ -92,7 +125,6 @@ function capturePhoto() {
   const width = landscape ? 1920 : 1080;
   const height = landscape ? 1080 : 1920;
   const sourceLandscape = video.videoWidth > video.videoHeight;
-  const rotate = sourceLandscape && !landscape;
 
   canvas.width = width;
   canvas.height = height;
@@ -100,24 +132,25 @@ function capturePhoto() {
   ctx.fillStyle = '#e9e5dc';
   ctx.fillRect(0, 0, width, height);
 
-  ctx.save();
+  // Primeiro desenha a imagem com a orientação correta.
+  const oriented = document.createElement('canvas');
+  oriented.width = width;
+  oriented.height = height;
+  const octx = oriented.getContext('2d');
+  octx.fillStyle = '#e9e5dc';
+  octx.fillRect(0, 0, width, height);
+  drawCameraFrame(octx, width, height, sourceLandscape, landscape);
+
+  // Espelha apenas a imagem final da câmera frontal, nunca a rotação.
   if (facingMode === 'user') {
+    ctx.save();
     ctx.translate(width, 0);
     ctx.scale(-1, 1);
-  }
-
-  if (rotate) {
-    // Sensor entrega paisagem; gira para acompanhar o celular em pé.
-    ctx.translate(width, 0);
-    ctx.rotate(Math.PI / 2);
-    ctx.drawImage(video, 0, 0, height, width);
+    ctx.drawImage(oriented, 0, 0);
+    ctx.restore();
   } else {
-    const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
-    const drawWidth = video.videoWidth * scale;
-    const drawHeight = video.videoHeight * scale;
-    ctx.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    ctx.drawImage(oriented, 0, 0);
   }
-  ctx.restore();
 
   const overlay = new Image();
   overlay.onload = () => {
@@ -130,6 +163,7 @@ function capturePhoto() {
     } else {
       ctx.drawImage(overlay, 0, 0, width, height);
     }
+
     canvas.toBlob(blob => {
       if (!blob) return;
       photoBlob = blob;
@@ -149,7 +183,8 @@ startButton.addEventListener('click', () => {
   if (stream && video.readyState >= 2) capturePhoto();
   else openCamera();
 });
-window.addEventListener('orientationchange', () => setTimeout(updateCameraOrientation, 250));
+window.addEventListener('orientationchange', () => setTimeout(updateCameraOrientation, 350));
+window.addEventListener('resize', () => setTimeout(updateCameraOrientation, 150));
 switchButton.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   await openCamera();
